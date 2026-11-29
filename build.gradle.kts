@@ -79,6 +79,12 @@ changelog {
 }
 
 tasks {
+    register("buildMcp") {
+        group = "build"
+        description = "Build the standalone MCP server executable JAR"
+        dependsOn(":mcp:fatJar")
+    }
+
     publishPlugin {
         dependsOn(patchChangelog)
     }

@@ -1,10 +1,12 @@
 package me.drew.flai.ui.visual
 
+import com.google.gson.GsonBuilder
 import me.drew.flai.infrastructure.pipeline.YamlPipelineParser
 import me.drew.flai.infrastructure.pipeline.YamlPipelineSerializer
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import org.yaml.snakeyaml.resolver.Resolver
 
 /**
  * A gate dropped from the palette must reach the YAML file before it is configured: the model has
@@ -12,7 +14,10 @@ import org.junit.Test
  */
 class DefaultGateFactoryRoundTripTest {
 
-    private val serializer = YamlPipelineSerializer()
+    private val serializer = YamlPipelineSerializer(
+        scalarResolver = Resolver(),
+        jsonSerializer = GsonBuilder().serializeNulls().create(),
+    )
     private val parser = YamlPipelineParser()
 
     @Test

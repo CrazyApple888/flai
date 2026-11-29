@@ -137,44 +137,50 @@ class DefaultBashGateExecutor(
                     val activeProcess = process ?: return@coroutineScope GateResult.Failure(
                         IllegalStateException("Bash gate '${gate.label}' failed to start process")
                     )
-                    val stdoutDeferred = async(Dispatchers.IO) {
-                        activeProcess.inputStream.bufferedReader(Charsets.UTF_8).use { it.readText() }
-                    }
-                    val stderrDeferred = async(Dispatchers.IO) {
-                        activeProcess.errorStream.bufferedReader(Charsets.UTF_8).use { it.readText() }
-                    }
+                    try {
+                        val stdoutDeferred = async(Dispatchers.IO) {
+                            activeProcess.inputStream.bufferedReader(Charsets.UTF_8).use { it.readText() }
+                        }
+                        val stderrDeferred = async(Dispatchers.IO) {
+                            activeProcess.errorStream.bufferedReader(Charsets.UTF_8).use { it.readText() }
+                        }
 
-                    val exitCode: Int? = withTimeoutOrNull(gate.timeoutSeconds * 1_000L) {
-                        waitForExitCode(activeProcess)
-                    }
-                    if (exitCode == null) {
-                        terminate(activeProcess)
-                        stdoutDeferred.cancel()
-                        stderrDeferred.cancel()
-                        return@coroutineScope GateResult.Failure(
-                            IllegalStateException(
-                                "Bash gate '${gate.label}' timed out after ${gate.timeoutSeconds} seconds"
+                        val exitCode: Int? = withTimeoutOrNull(gate.timeoutSeconds * 1_000L) {
+                            waitForExitCode(activeProcess)
+                        }
+                        if (exitCode == null) {
+                            terminate(activeProcess)
+                            stdoutDeferred.cancel()
+                            stderrDeferred.cancel()
+                            return@coroutineScope GateResult.Failure(
+                                IllegalStateException(
+                                    "Bash gate '${gate.label}' timed out after ${gate.timeoutSeconds} seconds"
+                                )
                             )
+                        }
+
+                        val stdout = stdoutDeferred.await()
+                        val stderr = stderrDeferred.await()
+                        val outputs = mapOf(
+                            "stdout" to stdout,
+                            "stderr" to stderr,
+                            "exitCode" to exitCode,
+                            "success" to (exitCode == 0),
+                            "timedOut" to false,
                         )
+
+                        if (exitCode != 0 && gate.failOnNonZeroExit) {
+                            return@coroutineScope GateResult.Failure(
+                                IllegalStateException(nonZeroMessage(gate, exitCode, stderr))
+                            )
+                        }
+
+                        GateResult.Success(outputs)
+                    } finally {
+                        if (activeProcess.isAlive) {
+                            terminate(activeProcess)
+                        }
                     }
-
-                    val stdout = stdoutDeferred.await()
-                    val stderr = stderrDeferred.await()
-                    val outputs = mapOf(
-                        "stdout" to stdout,
-                        "stderr" to stderr,
-                        "exitCode" to exitCode,
-                        "success" to (exitCode == 0),
-                        "timedOut" to false,
-                    )
-
-                    if (exitCode != 0 && gate.failOnNonZeroExit) {
-                        return@coroutineScope GateResult.Failure(
-                            IllegalStateException(nonZeroMessage(gate, exitCode, stderr))
-                        )
-                    }
-
-                    GateResult.Success(outputs)
                 }
             }
         } catch (e: CancellationException) {
@@ -208,6 +214,9 @@ class DefaultBashGateExecutor(
     }
 
     private fun terminate(process: Process) {
+        process.descendants().use { descendants ->
+            descendants.forEach { it.destroyForcibly() }
+        }
         process.destroy()
         if (!process.waitFor(250, TimeUnit.MILLISECONDS)) {
             process.destroyForcibly()

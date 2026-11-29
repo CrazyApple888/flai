@@ -3,6 +3,7 @@ package me.drew.flai.infrastructure.tool
 import com.intellij.openapi.project.Project
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import me.drew.flai.domain.model.BuiltInToolNames
 import me.drew.flai.domain.model.ExecutionContext
 import me.drew.flai.domain.port.Tool
 import me.drew.flai.domain.port.ToolInputSchema
@@ -11,7 +12,7 @@ import me.drew.flai.domain.port.ToolSchemaType
 import me.drew.flai.domain.port.ToolResult
 
 class RunCommandTool(private val project: Project) : Tool {
-    override val name = "ide.runCommand"
+    override val name = BuiltInToolNames.RUN_COMMAND
     override val description = "Run a shell command in the project directory"
     override val inputSchema = ToolInputSchema(
         properties = mapOf(

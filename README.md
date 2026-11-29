@@ -171,6 +171,19 @@ java -jar flai-cli.jar run .flai/code-review.flai.yaml --inputs-json inputs.json
 
 Full reference (options, exit codes, GitHub Actions example): [`docs/cli.md`](docs/cli.md).
 
+## MCP server
+
+Connect an MCP host to flai to discover and run pipelines, inspect gate schemas, and build, edit, validate, and save pipeline definitions.
+The standalone `:mcp` module shares the core execution runtime with the CLI and requires Java 21+.
+
+```bash
+./gradlew buildMcp       # or ./gradlew :mcp:fatJar
+java -jar mcp/build/libs/flai-mcp-<version>.jar --project /absolute/path/to/project
+```
+
+The host launches this command and communicates over stdio. Pipeline files live in the project's `.flai/` directory.
+See [`docs/mcp.md`](docs/mcp.md) for host configuration, tools, building examples, credentials, and execution options.
+
 ## Architecture
 
 Hexagonal — pure-Kotlin domain, IntelliJ-aware infrastructure, Swing UI.
@@ -192,13 +205,14 @@ Adding a new gate type: sealed subclass in `Gate.kt` → `DefaultXxxGateExecutor
 ./gradlew buildPlugin    # produce distributable ZIP
 ./gradlew verifyPlugin   # check IDE compatibility
 ./gradlew :cli:fatJar    # build the CLI fat JAR
+./gradlew buildMcp       # build the MCP server fat JAR (:mcp:fatJar)
 ```
 
 ## Roadmap
 
 - [x] **CLI tool** — run YAML, YML, or `.flai` pipelines from the terminal, outside the IDE. Same schema, same gate types, no IntelliJ required. CI-friendly. See [`docs/cli.md`](docs/cli.md).
 - [x] **Tool calling** — let LLM gates call registered tools (function calling): the model decides which tool to invoke, the executor runs it and feeds results back until a final answer.
-- [ ] **MCP server** — expose flai pipelines as MCP tools so any MCP-compatible host (Claude Desktop, other agents) can invoke them directly.
+- [x] **MCP server** — discover and run flai pipelines from MCP-compatible hosts, with tools to build, edit, validate, and save pipelines. See [`docs/mcp.md`](docs/mcp.md).
 - [ ] **HTTP gate** — make arbitrary HTTP requests (GET/POST/etc.) from a pipeline; response body and status stored in context.
 - [ ] **Vector/RAG gate** — embed text and query a vector store; inject retrieved chunks into context for downstream LLM gates.
 - [ ] **Parallel gate** — fan-out execution across multiple branches concurrently; collect results before continuing.
@@ -207,3 +221,4 @@ Adding a new gate type: sealed subclass in `Gate.kt` → `DefaultXxxGateExecutor
 
 - [Pipeline YAML specification](docs/pipeline-yaml-spec.md) — every gate, every field, every example.
 - [CLI reference](docs/cli.md) — options, inputs, credentials, exit codes, CI usage.
+- [MCP server reference](docs/mcp.md) — build target, host configuration, execution, and pipeline-building tools.

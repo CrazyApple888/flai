@@ -28,17 +28,26 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 # Build the CLI fat JAR (-> cli/build/libs/flai-cli-<version>.jar)
 ./gradlew :cli:fatJar
+
+# Build the MCP server fat JAR (-> mcp/build/libs/flai-mcp-<version>.jar)
+./gradlew buildMcp
+# Equivalent module target
+./gradlew :mcp:fatJar
+
+# Run all standalone module tests
+./gradlew :core:test :cli:test :mcp:test
 ```
 
 Target IDE: IntelliJ IDEA 2025.2.6.1 (via `intellijPlatform` block in `build.gradle.kts`).
 
 ## Modules
 
-Three Gradle modules:
+Four Gradle modules:
 
 - **`core/`** — plain Kotlin JVM, zero IntelliJ deps: `domain/`, `usecase/`, and pure infrastructure (parser, serializer, validator, gate executors, `SimpleTemplateRenderer`, `SkillLoader`, `HttpLlmClient`, `DefaultToolRegistry`). Explicit deps: coroutines, snakeyaml, gson.
 - **root** — the IntelliJ plugin: `ui/`, `startup/`, IntelliJ adapters. Depends on `:core` with coroutines/gson/snakeyaml/stdlib excluded (the platform provides them).
 - **`cli/`** — non-interactive CLI runner (`flai-cli` fat JAR); see [`docs/cli.md`](docs/cli.md). CLI adapters live in `me.drew.flai.cli.adapter`.
+- **`mcp/`** — standalone stdio MCP server (`flai-mcp` fat JAR); see [`docs/mcp.md`](docs/mcp.md). Protocol schemas and delivery code live here; filesystem and project runtime adapters implement core ports. Depends only on `:core`, never the plugin or CLI.
 
 ## Architecture
 
@@ -59,6 +68,8 @@ Layers:
 - `executor/GateExecutor<G>` — typed interface: `canHandle()` + `execute()`
 - `service/PipelineExecutor` — emits `Flow<ExecutionEvent>`
 - `service/PipelineValidator` — the single pipeline validator: `collectIssues()` returns all `ValidationIssue`s (id/entry/gate fields/ports/edges/cycles); `validate()` throws `PipelineValidationException(issues)`. Used by use cases, CLI and the visual editor
+- `service/PipelineBuilder` and `model/PipelineEdit` — immutable graph editing and atomic edit batches, reused through `BuildPipelineUseCase`; validation remains in `PipelineValidator`
+- `port/PipelineCodec`, `PipelineWorkspace`, `StandaloneRuntime` — document conversion, revision-checked persistence, and standalone execution/tool discovery
 
 **`core/.../infrastructure/`** — pure IO implementations
 - `executor/` — one `DefaultXxxGateExecutor` per gate type; `CoroutinePipelineExecutor` walks the graph via `channelFlow`, dispatches to matching executor
@@ -66,6 +77,7 @@ Layers:
 - `pipeline/YamlPipelineParser` — pipelines live in `<project>/.flai/*.flai.yaml`
 - `pipeline/PipelineFileNames` — single source of truth for pipeline file extensions, `stripExtension()` and `defaultPipelineIdFor()`
 - `tool/DefaultToolRegistry` — plain tool registry
+- `runtime/DefaultStandaloneRuntime` — shared CLI/MCP gate wiring, using `WorkspaceFileReadTool`, `WorkspaceRunCommandTool`, and an injected credential resolver; SDK dependencies stay in `:mcp`
 
 **root `infrastructure/`** — IntelliJ adapters
 - `pipeline/YamlPipelineRepository` — VFS-backed repository; `watchChanges()` bridges `VFS_CHANGES` into a `Flow<Unit>`
@@ -119,7 +131,8 @@ Docs live in `docs/`. After any task that adds or changes features, gates, tools
 
 ## Key conventions
 
-- New gate type → add sealed subclass in `Gate.kt`, a `DefaultXxxGateExecutor`, add parsing in `YamlPipelineParser.parseGate()` (all in `:core`), wire it in `FlaiPipelineUiService` AND `CliRunner`
+- New gate type → add sealed subclass in `Gate.kt`, a `DefaultXxxGateExecutor`, add parsing in `YamlPipelineParser.parseGate()` (all in `:core`), wire it in `FlaiPipelineUiService` AND `DefaultStandaloneRuntime`
+- Standalone gate wiring lives in `DefaultStandaloneRuntime`, shared by CLI and MCP. New gate types also need MCP JSON schemas/examples in `mcp/.../schema/PipelineSchemas`.
 - New IDE tool → implement in root `infrastructure/tool/`, register in `FlaiStartupActivity`; CLI counterpart (if applicable) goes in `cli/.../adapter/` and is registered in `CliRunner`
 - UI state changes go through `FlaiPipelineUiService` / `VisualPipelineDocumentSync` `StateFlow`s — panels and editors observe, never orchestrate IO themselves
 - Pipeline validation rules live only in core `PipelineValidator`; UI validators may add model-only checks but never duplicate gate/edge rules

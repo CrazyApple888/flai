@@ -4,6 +4,17 @@
 
 ## [Unreleased]
 
+### Added
+- MCP server: discover and run pipelines from MCP-compatible hosts, inspect gate/tool schemas, and create, edit, validate, and save pipelines with revision checks.
+- MCP execution progress, cancellation, timeouts, bounded gate traces, host configuration examples, and CI/release JAR artifacts.
+
+### Changed
+- CLI and MCP use the same pipeline execution, filesystem tools, and environment credentials.
+
+### Fixed
+- Preserve empty draft collections, multiline prompt/command trailing newlines, and YAML-sensitive strings when serializing pipeline definitions.
+- Cancel shell descendants before waiting for output readers when a pipeline execution is interrupted.
+
 ## [0.6.1]
 ### Added
 - Tool window: the pipeline list now follows the files in `.flai/` on disk — files created, saved, renamed, moved or deleted show up without pressing Refresh (debounced, silent, never interrupts a run).

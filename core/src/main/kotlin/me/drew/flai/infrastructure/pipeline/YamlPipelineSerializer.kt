@@ -1,8 +1,15 @@
 package me.drew.flai.infrastructure.pipeline
 
+import com.google.gson.Gson
 import me.drew.flai.domain.model.*
+import org.yaml.snakeyaml.nodes.NodeId
+import org.yaml.snakeyaml.nodes.Tag
+import org.yaml.snakeyaml.resolver.Resolver
 
-class YamlPipelineSerializer {
+class YamlPipelineSerializer(
+    private val scalarResolver: Resolver,
+    private val jsonSerializer: Gson,
+) {
     /**
      * Serialises a Pipeline to canonical block-style YAML.
      * Key ordering matches YamlPipelineParser expectations:
@@ -17,12 +24,12 @@ class YamlPipelineSerializer {
             sb.appendLine("description: ${escapeScalar(pipeline.description)}")
         }
         sb.appendLine("entry: ${escapeScalar(pipeline.entryGateId.value)}")
-        sb.appendLine("gates:")
+        sb.appendLine(if (pipeline.gates.isEmpty()) "gates: {}" else "gates:")
         for ((gateId, gate) in pipeline.gates) {
             sb.appendLine("  ${escapeScalar(gateId.value)}:")
             appendGate(sb, gate)
         }
-        sb.appendLine("edges:")
+        sb.appendLine(if (pipeline.edges.isEmpty()) "edges: []" else "edges:")
         for (edge in pipeline.edges) {
             sb.append("  - from: ${escapeScalar(edge.from.value)}")
             sb.appendLine()
@@ -125,7 +132,7 @@ class YamlPipelineSerializer {
             is LogicGate -> {
                 sb.appendLine("    type: logic")
                 sb.appendLine("    label: ${escapeScalar(gate.label)}")
-                sb.appendLine("    branches:")
+                sb.appendLine(if (gate.branches.isEmpty()) "    branches: []" else "    branches:")
                 for (branch in gate.branches) {
                     sb.appendLine("      - port: ${escapeScalar(branch.port)}")
                     sb.appendLine("        condition:")
@@ -217,7 +224,7 @@ class YamlPipelineSerializer {
             is BranchCondition.SwitchCase -> {
                 sb.appendLine("          type: switch")
                 sb.appendLine("          variable: ${escapeScalar(condition.variable)}")
-                sb.appendLine("          values:")
+                sb.appendLine(if (condition.values.isEmpty()) "          values: []" else "          values:")
                 for (v in condition.values) {
                     sb.appendLine("            - ${escapeScalar(v)}")
                 }
@@ -226,9 +233,15 @@ class YamlPipelineSerializer {
     }
 
     private fun appendMultilineString(sb: StringBuilder, key: String, value: String) {
-        if (value.contains('\n')) {
-            sb.appendLine("$key: |")
-            for (line in value.split('\n')) {
+        if (value.contains('\n') && !value.contains('\r')) {
+            val trailingNewlines = value.length - value.trimEnd('\n').length
+            val chomping = when (trailingNewlines) {
+                0 -> "-"
+                1 -> ""
+                else -> "+"
+            }
+            sb.appendLine("$key: |2$chomping")
+            for (line in value.removeSuffix("\n").split('\n')) {
                 sb.appendLine("      $line")
             }
         } else {
@@ -237,12 +250,12 @@ class YamlPipelineSerializer {
     }
 
     private fun escapeScalar(value: String): String {
-        if (value.isEmpty()) return "''"
-        val lower = value.lowercase()
-        // YAML 1.1 boolean and null words that SnakeYAML parses as non-strings
-        val yaml11Reserved = setOf(
-            "true", "false", "yes", "no", "on", "off", "null", "~"
-        )
+        if (value.isEmpty()) {
+            return "''"
+        }
+        if (value.any { it.code < 32 || it.code == 127 }) {
+            return jsonSerializer.toJson(value)
+        }
         val needsQuoting = value.contains(':') ||
             value.contains('#') ||
             value.contains('\'') ||
@@ -253,9 +266,8 @@ class YamlPipelineSerializer {
             value.endsWith(' ') ||
             value.startsWith('{') ||
             value.startsWith('[') ||
-            lower in yaml11Reserved ||
-            value.toIntOrNull() != null ||
-            value.toDoubleOrNull() != null
+            value.first() in "[]{}-?:,&*!|>%@`" ||
+            scalarResolver.resolve(NodeId.scalar, value, true) != Tag.STR
         if (!needsQuoting) {
             return value
         }
@@ -268,6 +280,7 @@ class YamlPipelineSerializer {
             is Boolean -> value.toString()
             is Number -> value.toString()
             is String -> escapeScalar(value)
+            is Map<*, *>, is List<*> -> jsonSerializer.toJson(value)
             else -> escapeScalar(value.toString())
         }
     }

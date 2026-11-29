@@ -96,6 +96,15 @@ jobs:
           name: ${{ steps.cli_artifact.outputs.filename }}
           path: ./cli/build/libs/flai-cli-*.jar
 
+      - name: Build MCP Server
+        run: ./gradlew buildMcp
+
+      - name: Upload MCP Artifact
+        uses: actions/upload-artifact@v6
+        with:
+          name: flai-mcp
+          path: ./mcp/build/libs/flai-mcp-*.jar
+
   # Run tests and upload a code coverage report
   test:
     name: Test
@@ -137,7 +146,11 @@ jobs:
         uses: actions/upload-artifact@v6
         with:
           name: tests-result
-          path: ${{ github.workspace }}/build/reports/tests
+          path: |
+            ${{ github.workspace }}/build/reports/tests
+            ${{ github.workspace }}/core/build/reports/tests
+            ${{ github.workspace }}/cli/build/reports/tests
+            ${{ github.workspace }}/mcp/build/reports/tests
 
   # Run plugin structure verification along with IntelliJ Plugin Verifier
   verify:
@@ -250,3 +263,11 @@ jobs:
           VERSION=$(./gradlew properties --property version --quiet --console=plain | tail -n 1 | cut -f2- -d ' ')
           ./gradlew :cli:fatJar
           gh release upload $VERSION ./cli/build/libs/flai-cli-*.jar
+
+      - name: Attach MCP JAR to Draft Release
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          VERSION=$(./gradlew properties --property version --quiet --console=plain | tail -n 1 | cut -f2- -d ' ')
+          ./gradlew buildMcp
+          gh release upload $VERSION ./mcp/build/libs/flai-mcp-*.jar
