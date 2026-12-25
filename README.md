@@ -137,6 +137,8 @@ Full spec: [`docs/pipeline-yaml-spec.md`](docs/pipeline-yaml-spec.md).
 
 ## Installation
 
+Using Codex or Claude Code? [Add this repository as a plugin marketplace](#use-this-repository-as-a-plugin-marketplace).
+
 - **From JetBrains Marketplace** (recommended):
   <kbd>Settings/Preferences</kbd> → <kbd>Plugins</kbd> → <kbd>Marketplace</kbd> → search **flai** → <kbd>Install</kbd>
 
@@ -171,6 +173,71 @@ java -jar flai-cli.jar run .flai/code-review.flai.yaml --inputs-json inputs.json
 
 Full reference (options, exit codes, GitHub Actions example): [`docs/cli.md`](docs/cli.md).
 
+## MCP server
+
+Connect an MCP host to flai to discover and run pipelines, inspect gate schemas, and build, edit, validate, and save pipeline definitions.
+The standalone `:mcp` module shares the core execution runtime with the CLI and requires Java 21+.
+
+```bash
+./gradlew buildMcp       # or ./gradlew :mcp:fatJar
+java -jar mcp/build/libs/flai-mcp-<version>.jar --project /absolute/path/to/project
+```
+
+The host launches this command and communicates over stdio. Pipeline files live in the project's `.flai/` directory.
+See [`docs/mcp.md`](docs/mcp.md) for host configuration, tools, building examples, credentials, and execution options.
+
+## Agent plugins
+
+### Use this repository as a plugin marketplace
+
+Register `CrazyApple888/flai` directly from GitHub. Both Codex and Claude Code list the marketplace
+as `flai`, which is the name after `@` in the install commands. No local clone or ZIP is required.
+
+Run the first command for your agent once. Then install `flai-cli` to run existing pipelines,
+`flai-mcp` to build and run pipelines through MCP, or both. The last command lists the plugins.
+
+Both require Java 21+ and Bash. For Git installs, also install `curl` and either `sha256sum` or `shasum`.
+For MCP, set the project directory in the environment that starts your agent.
+
+```bash
+export FLAI_PROJECT_ROOT="/absolute/path/to/your-project"
+```
+
+#### Codex
+
+```bash
+codex plugin marketplace add CrazyApple888/flai
+codex plugin add flai-cli@flai
+codex plugin add flai-mcp@flai
+codex plugin list --marketplace flai --json
+```
+
+#### Claude Code
+
+```bash
+claude plugin marketplace add CrazyApple888/flai
+claude plugin install flai-cli@flai
+claude plugin install flai-mcp@flai
+claude plugin list
+```
+
+### Try the installed plugins
+
+Start a new session in your project and try one of these prompts.
+
+| Task | Codex | Claude Code |
+|---|---|---|
+| List pipelines | `$flai-mcp:flai-mcp List pipelines in this project` | `/flai-mcp:flai-mcp List pipelines in this project` |
+| Run the quick start example | `$flai-cli:flai-cli Run .flai/code-review.flai.yaml with file_path=src/Main.kt` | `/flai-cli:flai-cli Run .flai/code-review.flai.yaml with file_path=src/Main.kt` |
+
+On first use, each plugin downloads its matching JAR from
+[GitHub Releases](https://github.com/CrazyApple888/flai/releases), verifies its SHA-256 checksum,
+and caches it under `${XDG_CACHE_HOME:-$HOME/.cache}/flai/<version>/`. Later runs verify the cached JAR locally.
+
+For offline use, extract `flai-marketplace.zip` from Releases and replace `CrazyApple888/flai` in the
+marketplace command with the extracted directory's absolute path. The ZIP includes both JARs.
+See [agent plugin setup](docs/agent-plugins.md) for credentials and local JAR overrides.
+
 ## Architecture
 
 Hexagonal — pure-Kotlin domain, IntelliJ-aware infrastructure, Swing UI.
@@ -192,13 +259,15 @@ Adding a new gate type: sealed subclass in `Gate.kt` → `DefaultXxxGateExecutor
 ./gradlew buildPlugin    # produce distributable ZIP
 ./gradlew verifyPlugin   # check IDE compatibility
 ./gradlew :cli:fatJar    # build the CLI fat JAR
+./gradlew buildMcp       # build the MCP server fat JAR (:mcp:fatJar)
+./gradlew buildAgentMarketplace  # build the offline Codex and Claude Code marketplace
 ```
 
 ## Roadmap
 
 - [x] **CLI tool** — run YAML, YML, or `.flai` pipelines from the terminal, outside the IDE. Same schema, same gate types, no IntelliJ required. CI-friendly. See [`docs/cli.md`](docs/cli.md).
 - [x] **Tool calling** — let LLM gates call registered tools (function calling): the model decides which tool to invoke, the executor runs it and feeds results back until a final answer.
-- [ ] **MCP server** — expose flai pipelines as MCP tools so any MCP-compatible host (Claude Desktop, other agents) can invoke them directly.
+- [x] **MCP server** — discover and run flai pipelines from MCP-compatible hosts, with tools to build, edit, validate, and save pipelines. See [`docs/mcp.md`](docs/mcp.md).
 - [ ] **HTTP gate** — make arbitrary HTTP requests (GET/POST/etc.) from a pipeline; response body and status stored in context.
 - [ ] **Vector/RAG gate** — embed text and query a vector store; inject retrieved chunks into context for downstream LLM gates.
 - [ ] **Parallel gate** — fan-out execution across multiple branches concurrently; collect results before continuing.
@@ -207,3 +276,5 @@ Adding a new gate type: sealed subclass in `Gate.kt` → `DefaultXxxGateExecutor
 
 - [Pipeline YAML specification](docs/pipeline-yaml-spec.md) — every gate, every field, every example.
 - [CLI reference](docs/cli.md) — options, inputs, credentials, exit codes, CI usage.
+- [MCP server reference](docs/mcp.md) — build target, host configuration, execution, and pipeline-building tools.
+- [Agent plugins and marketplace](docs/agent-plugins.md) — install the CLI and MCP skills in Codex and Claude Code.

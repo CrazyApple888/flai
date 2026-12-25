@@ -1,16 +1,23 @@
 package me.drew.flai.ui.service
 
+import com.google.gson.GsonBuilder
+import com.intellij.notification.NotificationGroupManager
+import com.intellij.notification.NotificationType
 import com.intellij.openapi.Disposable
 import com.intellij.openapi.application.ApplicationManager
 import com.intellij.openapi.application.ModalityState
 import com.intellij.openapi.components.Service
-import com.intellij.notification.NotificationGroupManager
-import com.intellij.notification.NotificationType
 import com.intellij.openapi.diagnostic.logger
 import com.intellij.openapi.fileEditor.FileDocumentManager
 import com.intellij.openapi.project.Project
 import com.intellij.openapi.util.Disposer
 import com.intellij.openapi.vfs.VirtualFile
+import java.io.File
+import java.nio.file.Path
+import java.util.concurrent.ConcurrentHashMap
+import kotlin.coroutines.resume
+import kotlin.coroutines.resumeWithException
+import kotlin.time.Duration.Companion.milliseconds
 import kotlinx.coroutines.*
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -40,12 +47,7 @@ import me.drew.flai.infrastructure.template.SimpleTemplateRenderer
 import me.drew.flai.infrastructure.tool.DefaultToolRegistry
 import me.drew.flai.ui.model.*
 import me.drew.flai.usecase.RunPipelineUseCase
-import java.io.File
-import java.nio.file.Path
-import java.util.concurrent.ConcurrentHashMap
-import kotlin.coroutines.resume
-import kotlin.coroutines.resumeWithException
-import kotlin.time.Duration.Companion.milliseconds
+import org.yaml.snakeyaml.resolver.Resolver
 
 private val LOG = logger<FlaiPipelineUiService>()
 private const val AUTO_HIDE_MILLIS = 4000L
@@ -340,7 +342,10 @@ class FlaiPipelineUiService(private val project: Project) : Disposable {
             file = file,
             document = FileDocumentManager.getInstance().getDocument(file),
             parser = parser,
-            serializer = YamlPipelineSerializer(),
+            serializer = YamlPipelineSerializer(
+                scalarResolver = Resolver(),
+                jsonSerializer = GsonBuilder().serializeNulls().create(),
+            ),
             validator = validator,
             layoutStore = FileLayoutStore(LayoutSidecarLocator.sidecarFor(project, file)),
             preferences = VisualEditorPreferences(project),

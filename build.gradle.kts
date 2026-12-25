@@ -79,6 +79,68 @@ changelog {
 }
 
 tasks {
+    register("buildMcp") {
+        group = "build"
+        description = "Build the standalone MCP server executable JAR"
+        dependsOn(":mcp:fatJar")
+    }
+
+    register("syncAgentPlugins") {
+        group = "build setup"
+        description = "Refresh the checked-in Git marketplace manifests and standalone download scripts"
+        val releaseVersion = project.version.toString()
+        val pluginsDirectory = layout.projectDirectory.dir("plugins").asFile
+        doLast {
+            for (module in listOf("cli", "mcp")) {
+                for (host in listOf("codex", "claude")) {
+                    val manifest = pluginsDirectory.resolve("flai-$module/.$host-plugin/plugin.json")
+                    val updated = manifest.readText().replace(
+                        Regex(""""version"\s*:\s*"[^"]+""""), """"version": "$releaseVersion"""",
+                    )
+                    manifest.writeText(updated)
+                }
+            }
+            // A Git install only copies the selected plugin, so both need the helper.
+            pluginsDirectory.resolve("flai-cli/scripts/download-runtime.sh").copyTo(
+                pluginsDirectory.resolve("flai-mcp/scripts/download-runtime.sh"), overwrite = true,
+            )
+        }
+    }
+
+    register<Zip>("buildAgentMarketplace") {
+        group = "build"
+        description = "Package the Codex and Claude Code marketplace with both standalone runtimes"
+        archiveFileName.set("flai-marketplace.zip")
+        destinationDirectory.set(layout.buildDirectory.dir("agent-plugins"))
+        duplicatesStrategy = DuplicatesStrategy.FAIL
+        val releaseVersion = project.version.toString()
+        inputs.property("releaseVersion", releaseVersion)
+        into("flai-marketplace") {
+            from(layout.projectDirectory) {
+                include(".agents/plugins/marketplace.json", ".claude-plugin/marketplace.json")
+            }
+            for (module in listOf("cli", "mcp")) {
+                val pluginDirectory = "plugins/flai-$module"
+                into(pluginDirectory) {
+                    from(pluginDirectory) {
+                        include(".codex-plugin/plugin.json", ".claude-plugin/plugin.json", ".mcp*.json")
+                        include("LICENSE", "README.md", "scripts/*.sh", "skills/**/*.md", "skills/**/agents/openai.yaml")
+                        // Version the installed plugin cache together with its bundled runtime.
+                        filesMatching("*/plugin.json") {
+                            filter { line ->
+                                line.replace(Regex(""""version"\s*:\s*"[^"]+""""), """"version": "$releaseVersion"""")
+                            }
+                        }
+                    }
+                    from(project(":$module").tasks.named<Jar>("fatJar").flatMap { it.archiveFile }) {
+                        into("lib")
+                        rename { "flai-$module.jar" }
+                    }
+                }
+            }
+        }
+    }
+
     publishPlugin {
         dependsOn(patchChangelog)
     }

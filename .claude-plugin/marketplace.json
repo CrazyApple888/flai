@@ -1,0 +1,21 @@
+{
+  "name": "flai",
+  "owner": {
+    "name": "Andrew Isachenko"
+  },
+  "metadata": {
+    "description": "CLI and MCP workflows for flai pipelines."
+  },
+  "plugins": [
+    {
+      "name": "flai-cli",
+      "source": "./plugins/flai-cli",
+      "description": "Run flai pipelines from the terminal with typed inputs, environment credentials, and machine-readable results."
+    },
+    {
+      "name": "flai-mcp",
+      "source": "./plugins/flai-mcp",
+      "description": "Discover, build, edit, validate, save, and run flai pipelines through a local MCP server."
+    }
+  ]
+}

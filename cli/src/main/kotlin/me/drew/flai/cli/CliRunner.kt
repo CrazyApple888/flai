@@ -2,28 +2,14 @@ package me.drew.flai.cli
 
 import com.google.gson.Gson
 import kotlinx.coroutines.CancellationException
-import me.drew.flai.cli.adapter.CliFileReadTool
-import me.drew.flai.cli.adapter.CliRunCommandTool
 import me.drew.flai.cli.adapter.EnvCredentialResolver
 import me.drew.flai.cli.adapter.FilePipelineRepository
 import me.drew.flai.domain.model.TraceStatus
 import me.drew.flai.domain.service.ExecutionEvent
 import me.drew.flai.domain.service.PipelineValidator
-import me.drew.flai.infrastructure.executor.CoroutinePipelineExecutor
-import me.drew.flai.infrastructure.executor.DefaultBashGateExecutor
-import me.drew.flai.infrastructure.executor.DefaultInputGateExecutor
-import me.drew.flai.infrastructure.executor.DefaultLlmGateExecutor
-import me.drew.flai.infrastructure.executor.DefaultLogicGateExecutor
-import me.drew.flai.infrastructure.executor.DefaultOutputGateExecutor
-import me.drew.flai.infrastructure.executor.DefaultReadFileGateExecutor
-import me.drew.flai.infrastructure.executor.DefaultToolGateExecutor
-import me.drew.flai.infrastructure.executor.DefaultWriteFileGateExecutor
-import me.drew.flai.infrastructure.executor.SkillLoader
-import me.drew.flai.infrastructure.llm.HttpLlmClient
 import me.drew.flai.infrastructure.pipeline.YamlPipelineParser
-import me.drew.flai.infrastructure.template.SimpleTemplateRenderer
-import me.drew.flai.infrastructure.tool.DefaultToolRegistry
 import me.drew.flai.usecase.RunPipelineUseCase
+import me.drew.flai.infrastructure.runtime.DefaultStandaloneRuntime
 import java.io.File
 import java.io.PrintStream
 
@@ -55,24 +41,7 @@ class CliRunner(
         options: RunOptions,
     ): Int {
         val repository = FilePipelineRepository(pipelineFile, YamlPipelineParser())
-        val toolRegistry = DefaultToolRegistry()
-        toolRegistry.register(CliFileReadTool(workdir))
-        toolRegistry.register(CliRunCommandTool(workdir))
-        val renderer = SimpleTemplateRenderer()
-        val llmClient = HttpLlmClient(EnvCredentialResolver(env))
-        val skillLoader = SkillLoader(workdir.path)
-        val executor = CoroutinePipelineExecutor(
-            listOf(
-                DefaultInputGateExecutor(),
-                DefaultOutputGateExecutor(),
-                DefaultLlmGateExecutor(llmClient, toolRegistry, renderer, skillLoader),
-                DefaultLogicGateExecutor(),
-                DefaultToolGateExecutor(toolRegistry),
-                DefaultBashGateExecutor(workdir.path, renderer),
-                DefaultReadFileGateExecutor(workdir.path, renderer),
-                DefaultWriteFileGateExecutor(workdir.path, renderer),
-            )
-        )
+        val executor = DefaultStandaloneRuntime(EnvCredentialResolver(env)).executor(workdir.path)
         val useCase = RunPipelineUseCase(repository, executor, PipelineValidator())
 
         val pipeline = repository.load()

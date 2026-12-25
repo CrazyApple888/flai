@@ -1,0 +1,3 @@
+interface:
+  display_name: "flai CLI"
+  short_description: "Run flai pipelines from the terminal"

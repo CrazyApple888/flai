@@ -1,16 +1,21 @@
 package me.drew.flai.infrastructure.pipeline
 
+import com.google.gson.GsonBuilder
 import me.drew.flai.domain.model.*
 import me.drew.flai.domain.port.PipelineLoadException
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Assert.fail
 import org.junit.Test
+import org.yaml.snakeyaml.resolver.Resolver
 
 class YamlPipelineSerializerTest {
 
     private val parser = YamlPipelineParser()
-    private val serializer = YamlPipelineSerializer()
+    private val serializer = YamlPipelineSerializer(
+        scalarResolver = Resolver(),
+        jsonSerializer = GsonBuilder().serializeNulls().create(),
+    )
 
     private fun roundTrip(pipeline: Pipeline): Pipeline {
         val yaml = serializer.serialize(pipeline)

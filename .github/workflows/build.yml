@@ -75,9 +75,15 @@ jobs:
           name: ${{ steps.artifact.outputs.filename }}
           path: ./build/distributions/content/*/*
 
-      # Build the CLI fat JAR
-      - name: Build CLI
-        run: ./gradlew :cli:fatJar
+      - name: Build Agent Marketplace and Standalone JARs
+        run: ./gradlew buildAgentMarketplace
+
+      - name: Upload Agent Marketplace
+        uses: actions/upload-artifact@v6
+        with:
+          name: flai-marketplace
+          path: ./build/agent-plugins/flai-marketplace.zip
+          if-no-files-found: error
 
       # Prepare CLI artifact name from the versioned JAR filename
       - name: Prepare CLI Artifact
@@ -95,6 +101,12 @@ jobs:
         with:
           name: ${{ steps.cli_artifact.outputs.filename }}
           path: ./cli/build/libs/flai-cli-*.jar
+
+      - name: Upload MCP Artifact
+        uses: actions/upload-artifact@v6
+        with:
+          name: flai-mcp
+          path: ./mcp/build/libs/flai-mcp-*.jar
 
   # Run tests and upload a code coverage report
   test:
@@ -129,7 +141,10 @@ jobs:
 
       # Run tests
       - name: Run Tests
-        run: ./gradlew check
+        run: ./gradlew check buildAgentMarketplace
+
+      - name: Test Agent Plugin Launchers
+        run: python3 -B -m unittest discover -s tests/plugins -v
 
       # Collect Tests Result of failed tests
       - name: Collect Tests Result
@@ -137,7 +152,11 @@ jobs:
         uses: actions/upload-artifact@v6
         with:
           name: tests-result
-          path: ${{ github.workspace }}/build/reports/tests
+          path: |
+            ${{ github.workspace }}/build/reports/tests
+            ${{ github.workspace }}/core/build/reports/tests
+            ${{ github.workspace }}/cli/build/reports/tests
+            ${{ github.workspace }}/mcp/build/reports/tests
 
   # Run plugin structure verification along with IntelliJ Plugin Verifier
   verify:
@@ -242,11 +261,10 @@ jobs:
           ./gradlew buildPlugin
           gh release upload $VERSION ./build/distributions/*.zip
 
-      # Build and attach the CLI fat JAR to the draft release
-      - name: Attach CLI JAR to Draft Release
+      - name: Attach Agent Marketplace and Standalone JARs to Draft Release
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           VERSION=$(./gradlew properties --property version --quiet --console=plain | tail -n 1 | cut -f2- -d ' ')
-          ./gradlew :cli:fatJar
-          gh release upload $VERSION ./cli/build/libs/flai-cli-*.jar
+          ./gradlew buildAgentMarketplace
+          bash .github/scripts/upload-agent-assets.sh "$VERSION"

@@ -1,0 +1,33 @@
+{
+  "name": "flai-cli",
+  "version": "0.7.0",
+  "description": "Run flai pipelines from the terminal with typed inputs, environment credentials, and machine-readable results.",
+  "author": {
+    "name": "Andrew Isachenko"
+  },
+  "homepage": "https://github.com/CrazyApple888/flai/blob/main/docs/agent-plugins.md",
+  "repository": "https://github.com/CrazyApple888/flai",
+  "license": "MIT",
+  "keywords": [
+    "flai",
+    "pipelines",
+    "automation",
+    "cli"
+  ],
+  "skills": "./skills/",
+  "interface": {
+    "displayName": "flai CLI",
+    "shortDescription": "Run flai pipelines from the terminal",
+    "longDescription": "Run flai pipelines from the terminal with typed inputs, environment credentials, and machine-readable results.",
+    "developerName": "Andrew Isachenko",
+    "category": "Developer Tools",
+    "capabilities": [
+      "Read",
+      "Write"
+    ],
+    "defaultPrompt": [
+      "Use $flai-cli:flai-cli to run a pipeline in this project."
+    ]
+  },
+  "requires_local_executor": true
+}

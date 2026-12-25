@@ -4,6 +4,19 @@
 
 ## [Unreleased]
 
+## [0.7.0]
+### Added
+- A standalone MCP server (`flai-mcp`) lets you discover, create, edit, validate, save, and run pipelines without starting IntelliJ IDEA. You can inspect gate and tool schemas, and revision checks help prevent overwriting newer edits.
+- MCP runs support progress notifications, cancellation, timeouts, and optional execution traces for up to 1,000 gates.
+- Codex and Claude Code can install the CLI and MCP plugins directly from `CrazyApple888/flai`. Each plugin includes a skill and downloads its matching JAR on first use, verifies SHA-256, and caches it locally. The offline marketplace ZIP includes both JARs.
+
+### Changed
+- The CLI and MCP server now share the same pipeline runtime, file and command tools, and environment variable lookup for credentials.
+
+### Fixed
+- Saving a pipeline now preserves empty collections in drafts, trailing newlines in multiline prompts and commands, and strings that YAML could interpret as other types.
+- Interrupting a pipeline now stops child processes before waiting for shell output, preventing cancellation from hanging.
+
 ## [0.6.1]
 ### Added
 - Tool window: the pipeline list now follows the files in `.flai/` on disk — files created, saved, renamed, moved or deleted show up without pressing Refresh (debounced, silent, never interrupts a run).
