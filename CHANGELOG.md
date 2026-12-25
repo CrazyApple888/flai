@@ -4,17 +4,18 @@
 
 ## [Unreleased]
 
+## [0.7.0]
 ### Added
-- A downloadable marketplace for Codex and Claude Code with CLI and MCP plugins, each bundling its skill and executable JAR.
-- MCP server: discover and run pipelines from MCP-compatible hosts, inspect gate/tool schemas, and create, edit, validate, and save pipelines with revision checks.
-- MCP execution progress, cancellation, timeouts, bounded gate traces, host configuration examples, and CI/release JAR artifacts.
+- A standalone MCP server (`flai-mcp`) lets you discover, create, edit, validate, save, and run pipelines without starting IntelliJ IDEA. You can inspect gate and tool schemas, and revision checks help prevent overwriting newer edits.
+- MCP runs support progress notifications, cancellation, timeouts, and optional execution traces for up to 1,000 gates.
+- Codex and Claude Code can install the CLI and MCP plugins directly from `CrazyApple888/flai`. Each plugin includes a skill and downloads its matching JAR on first use, verifies SHA-256, and caches it locally. The offline marketplace ZIP includes both JARs.
 
 ### Changed
-- CLI and MCP use the same pipeline execution, filesystem tools, and environment credentials.
+- The CLI and MCP server now share the same pipeline runtime, file and command tools, and environment variable lookup for credentials.
 
 ### Fixed
-- Preserve empty draft collections, multiline prompt/command trailing newlines, and YAML-sensitive strings when serializing pipeline definitions.
-- Cancel shell descendants before waiting for output readers when a pipeline execution is interrupted.
+- Saving a pipeline now preserves empty collections in drafts, trailing newlines in multiline prompts and commands, and strings that YAML could interpret as other types.
+- Interrupting a pipeline now stops child processes before waiting for shell output, preventing cancellation from hanging.
 
 ## [0.6.1]
 ### Added

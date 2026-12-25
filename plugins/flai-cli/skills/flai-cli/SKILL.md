@@ -9,8 +9,8 @@ Use the standalone flai CLI to execute an existing pipeline. This skill works in
 
 ## Locate the runtime and pipeline
 
-- The release plugin includes Java code in `lib/flai-cli.jar`. Use Java 21+ and Bash. Resolve `../../scripts/run-cli.sh` relative to the installed directory containing this SKILL.md. Use its absolute path below and keep the target project as the working directory.
-- The launcher uses the bundled JAR by default. For a user-specified JAR, set `FLAI_CLI_JAR` to its absolute path for this invocation. For a source-only plugin, use that override or install the bundled marketplace. Only a flai source checkout provides `./gradlew :cli:fatJar`.
+- Use Java 21+ and Bash. Resolve `../../scripts/run-cli.sh` relative to the installed directory containing this SKILL.md. Use its absolute path below and keep the target project as the working directory.
+- For a user-specified JAR, set `FLAI_CLI_JAR` to its absolute path for this invocation. Otherwise the launcher uses the bundled JAR or a verified local cache. Git installs download the matching release on first use with `curl` and verify it using `sha256sum` or `shasum`. If the release is unavailable, suggest the bundled marketplace ZIP or a local override.
 - Pipeline files usually live in the target project's `.flai/` directory. Supported suffixes: `.flai.yaml`, `.flai.yml`, `.flai`, `.yaml`, `.yml`. Identify the requested file before running; inspect its input schema, gates, and final output mappings to determine what it needs and does.
 
 ## Run

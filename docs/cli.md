@@ -15,7 +15,8 @@ Download `flai-cli-<version>.jar` from the project's GitHub releases page, or bu
 
 Requires Java 21+.
 
-For Codex and Claude Code, the release version of the `flai-cli` agent plugin bundles this JAR and a skill.
+For Codex and Claude Code, the `flai-cli` plugin includes a skill and downloads the matching JAR on first use.
+The offline marketplace ZIP includes the JAR.
 See [agent plugins and marketplace setup](agent-plugins.md).
 
 ## Usage

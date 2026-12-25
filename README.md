@@ -137,6 +137,8 @@ Full spec: [`docs/pipeline-yaml-spec.md`](docs/pipeline-yaml-spec.md).
 
 ## Installation
 
+Using Codex or Claude Code? [Add this repository as a plugin marketplace](#use-this-repository-as-a-plugin-marketplace).
+
 - **From JetBrains Marketplace** (recommended):
   <kbd>Settings/Preferences</kbd> → <kbd>Plugins</kbd> → <kbd>Marketplace</kbd> → search **flai** → <kbd>Install</kbd>
 
@@ -186,10 +188,55 @@ See [`docs/mcp.md`](docs/mcp.md) for host configuration, tools, building example
 
 ## Agent plugins
 
-Download `flai-marketplace.zip` from [Releases](https://github.com/CrazyApple888/flai/releases) or build it with `./gradlew buildAgentMarketplace`.
-Register the extracted folder in Codex or Claude Code. Each plugin bundles its skill and executable JAR.
-Both require Java 21+ and Bash. Set `FLAI_PROJECT_ROOT` before starting the host for MCP.
-See [agent plugin installation and configuration](docs/agent-plugins.md).
+### Use this repository as a plugin marketplace
+
+Register `CrazyApple888/flai` directly from GitHub. Both Codex and Claude Code list the marketplace
+as `flai`, which is the name after `@` in the install commands. No local clone or ZIP is required.
+
+Run the first command for your agent once. Then install `flai-cli` to run existing pipelines,
+`flai-mcp` to build and run pipelines through MCP, or both. The last command lists the plugins.
+
+Both require Java 21+ and Bash. For Git installs, also install `curl` and either `sha256sum` or `shasum`.
+For MCP, set the project directory in the environment that starts your agent.
+
+```bash
+export FLAI_PROJECT_ROOT="/absolute/path/to/your-project"
+```
+
+#### Codex
+
+```bash
+codex plugin marketplace add CrazyApple888/flai
+codex plugin add flai-cli@flai
+codex plugin add flai-mcp@flai
+codex plugin list --marketplace flai --json
+```
+
+#### Claude Code
+
+```bash
+claude plugin marketplace add CrazyApple888/flai
+claude plugin install flai-cli@flai
+claude plugin install flai-mcp@flai
+claude plugin list
+```
+
+### Try the installed plugins
+
+Start a new session in your project and try one of these prompts.
+
+| Task | Codex | Claude Code |
+|---|---|---|
+| List pipelines | `$flai-mcp:flai-mcp List pipelines in this project` | `/flai-mcp:flai-mcp List pipelines in this project` |
+| Run the quick start example | `$flai-cli:flai-cli Run .flai/code-review.flai.yaml with file_path=src/Main.kt` | `/flai-cli:flai-cli Run .flai/code-review.flai.yaml with file_path=src/Main.kt` |
+
+On first use, each plugin downloads its matching JAR from
+[GitHub Releases](https://github.com/CrazyApple888/flai/releases), verifies its SHA-256 checksum,
+and caches it under `${XDG_CACHE_HOME:-$HOME/.cache}/flai/<version>/`. Later runs verify the cached JAR locally.
+
+For offline use, extract `flai-marketplace.zip` from Releases and replace `CrazyApple888/flai` in the
+marketplace command with the extracted directory's absolute path. The ZIP includes both JARs.
+See [agent plugin setup](docs/agent-plugins.md) for credentials and local JAR overrides.
 
 ## Architecture
 
@@ -213,6 +260,7 @@ Adding a new gate type: sealed subclass in `Gate.kt` → `DefaultXxxGateExecutor
 ./gradlew verifyPlugin   # check IDE compatibility
 ./gradlew :cli:fatJar    # build the CLI fat JAR
 ./gradlew buildMcp       # build the MCP server fat JAR (:mcp:fatJar)
+./gradlew buildAgentMarketplace  # build the offline Codex and Claude Code marketplace
 ```
 
 ## Roadmap

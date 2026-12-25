@@ -85,6 +85,28 @@ tasks {
         dependsOn(":mcp:fatJar")
     }
 
+    register("syncAgentPlugins") {
+        group = "build setup"
+        description = "Refresh the checked-in Git marketplace manifests and standalone download scripts"
+        val releaseVersion = project.version.toString()
+        val pluginsDirectory = layout.projectDirectory.dir("plugins").asFile
+        doLast {
+            for (module in listOf("cli", "mcp")) {
+                for (host in listOf("codex", "claude")) {
+                    val manifest = pluginsDirectory.resolve("flai-$module/.$host-plugin/plugin.json")
+                    val updated = manifest.readText().replace(
+                        Regex(""""version"\s*:\s*"[^"]+""""), """"version": "$releaseVersion"""",
+                    )
+                    manifest.writeText(updated)
+                }
+            }
+            // A Git install only copies the selected plugin, so both need the helper.
+            pluginsDirectory.resolve("flai-cli/scripts/download-runtime.sh").copyTo(
+                pluginsDirectory.resolve("flai-mcp/scripts/download-runtime.sh"), overwrite = true,
+            )
+        }
+    }
+
     register<Zip>("buildAgentMarketplace") {
         group = "build"
         description = "Package the Codex and Claude Code marketplace with both standalone runtimes"

@@ -1,6 +1,6 @@
 {
   "name": "flai-mcp",
-  "version": "0.1.0",
+  "version": "0.7.0",
   "description": "Discover, build, edit, validate, save, and run flai pipelines through a local MCP server.",
   "author": {
     "name": "Andrew Isachenko"

@@ -1,6 +1,6 @@
 {
   "name": "flai-cli",
-  "version": "0.1.0",
+  "version": "0.7.0",
   "description": "Run flai pipelines from the terminal with typed inputs, environment credentials, and machine-readable results.",
   "author": {
     "name": "Andrew Isachenko"

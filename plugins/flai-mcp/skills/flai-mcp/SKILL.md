@@ -9,7 +9,7 @@ Use the connected flai MCP server for pipeline discovery, structured graph editi
 
 ## Connection
 
-Discover the tools exposed by the connected `flai` server instead of guessing their host-qualified names. If they are unavailable, check that the plugin is enabled and the host has `FLAI_PROJECT_ROOT` set to the absolute target project directory. The release plugin includes `lib/flai-mcp.jar`. A developer can override it with an absolute `FLAI_MCP_JAR` path. Check for an invalid override or a source-only installation if the launcher reports a missing JAR. The server requires Java 21+ and Bash. Credentials use the existing `FLAI_CREDENTIAL_<ID>` environment variables, not IntelliJ PasswordSafe.
+Discover the tools exposed by the connected `flai` server instead of guessing their host-qualified names. If they are unavailable, check that the plugin is enabled and the host has `FLAI_PROJECT_ROOT` set to the absolute target project directory. Check any explicit `FLAI_MCP_JAR` override for a valid absolute path. Git installs download the matching release on first use with `curl` and verify it using `sha256sum` or `shasum`. If the release is unavailable, suggest the bundled marketplace ZIP or a local override. The server requires Java 21+ and Bash. Credentials use the existing `FLAI_CREDENTIAL_<ID>` environment variables, not IntelliJ PasswordSafe.
 
 The packaged server starts automatically through the plugin's MCP configuration. Do not launch a second interactive stdio server through a shell command as a substitute for a missing host connection. Report a missing connection and the required configuration; continue with independent work the user authorized.
 

@@ -12,6 +12,7 @@ Single source of truth: `gradle.properties` → `version = X.Y.Z`. Edit only the
 - `cli/build.gradle.kts` inherits it via `version = rootProject.version` — never edit.
 - `core` declares no version.
 - Never hardcode a version in `build.gradle.kts` or `plugin.xml`.
+- After a version change, run `./gradlew syncAgentPlugins` to refresh the checked-in Codex and Claude Code manifests. Include those generated changes in the version bump so Git installations download the matching release JARs.
 
 ## Changelog
 

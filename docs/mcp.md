@@ -4,8 +4,9 @@ The standalone `:mcp` module exposes project pipelines and pipeline-building fun
 It uses the same core gates, validator, skills, tools, and environment credentials as the CLI.
 Java 21+ is required; IntelliJ does not need to be running.
 
-The `flai-mcp` release plugin bundles the server JAR, host configuration, and a pipeline-building skill
-for Codex and Claude Code. See [agent plugins and marketplace setup](agent-plugins.md).
+The `flai-mcp` plugin includes host configuration and a pipeline-building skill for Codex and Claude Code.
+Git installs download the matching server JAR on first use. The offline marketplace ZIP includes the JAR.
+See [agent plugins and marketplace setup](agent-plugins.md).
 
 ## Build and launch
 

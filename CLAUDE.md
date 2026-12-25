@@ -34,6 +34,9 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 # Equivalent module target
 ./gradlew :mcp:fatJar
 
+# Sync Git marketplace manifests and launchers after version or downloader changes
+./gradlew syncAgentPlugins
+
 # Package and test Codex and Claude Code plugins (-> build/agent-plugins/flai-marketplace.zip)
 ./gradlew buildAgentMarketplace
 python3 -B -m unittest discover -s tests/plugins -v
