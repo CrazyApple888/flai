@@ -1,0 +1,19 @@
+{
+  "mcpServers": {
+    "flai": {
+      "command": "bash",
+      "args": [
+        "scripts/start-mcp.sh"
+      ],
+      "cwd": ".",
+      "env_vars": [
+        "FLAI_MCP_JAR",
+        "FLAI_PROJECT_ROOT",
+        "JAVA_HOME",
+        "FLAI_CREDENTIAL_MODEL_API",
+        "FLAI_CREDENTIAL_OPENAI_KEY",
+        "FLAI_CREDENTIAL_ANTHROPIC_KEY"
+      ]
+    }
+  }
+}

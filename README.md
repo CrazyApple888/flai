@@ -184,6 +184,13 @@ java -jar mcp/build/libs/flai-mcp-<version>.jar --project /absolute/path/to/proj
 The host launches this command and communicates over stdio. Pipeline files live in the project's `.flai/` directory.
 See [`docs/mcp.md`](docs/mcp.md) for host configuration, tools, building examples, credentials, and execution options.
 
+## Agent plugins
+
+Download `flai-marketplace.zip` from [Releases](https://github.com/CrazyApple888/flai/releases) or build it with `./gradlew buildAgentMarketplace`.
+Register the extracted folder in Codex or Claude Code. Each plugin bundles its skill and executable JAR.
+Both require Java 21+ and Bash. Set `FLAI_PROJECT_ROOT` before starting the host for MCP.
+See [agent plugin installation and configuration](docs/agent-plugins.md).
+
 ## Architecture
 
 Hexagonal — pure-Kotlin domain, IntelliJ-aware infrastructure, Swing UI.
@@ -222,3 +229,4 @@ Adding a new gate type: sealed subclass in `Gate.kt` → `DefaultXxxGateExecutor
 - [Pipeline YAML specification](docs/pipeline-yaml-spec.md) — every gate, every field, every example.
 - [CLI reference](docs/cli.md) — options, inputs, credentials, exit codes, CI usage.
 - [MCP server reference](docs/mcp.md) — build target, host configuration, execution, and pipeline-building tools.
+- [Agent plugins and marketplace](docs/agent-plugins.md) — install the CLI and MCP skills in Codex and Claude Code.

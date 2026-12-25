@@ -1,0 +1,32 @@
+{
+  "name": "flai",
+  "interface": {
+    "displayName": "flai"
+  },
+  "plugins": [
+    {
+      "name": "flai-cli",
+      "source": {
+        "source": "local",
+        "path": "./plugins/flai-cli"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_USE"
+      },
+      "category": "Developer Tools"
+    },
+    {
+      "name": "flai-mcp",
+      "source": {
+        "source": "local",
+        "path": "./plugins/flai-mcp"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_USE"
+      },
+      "category": "Developer Tools"
+    }
+  ]
+}

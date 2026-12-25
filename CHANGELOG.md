@@ -5,6 +5,7 @@
 ## [Unreleased]
 
 ### Added
+- A downloadable marketplace for Codex and Claude Code with CLI and MCP plugins, each bundling its skill and executable JAR.
 - MCP server: discover and run pipelines from MCP-compatible hosts, inspect gate/tool schemas, and create, edit, validate, and save pipelines with revision checks.
 - MCP execution progress, cancellation, timeouts, bounded gate traces, host configuration examples, and CI/release JAR artifacts.
 

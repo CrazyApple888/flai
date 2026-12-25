@@ -1,0 +1,34 @@
+{
+  "name": "flai-mcp",
+  "version": "0.1.0",
+  "description": "Discover, build, edit, validate, save, and run flai pipelines through a local MCP server.",
+  "author": {
+    "name": "Andrew Isachenko"
+  },
+  "homepage": "https://github.com/CrazyApple888/flai/blob/main/docs/agent-plugins.md",
+  "repository": "https://github.com/CrazyApple888/flai",
+  "license": "MIT",
+  "keywords": [
+    "flai",
+    "pipelines",
+    "automation",
+    "mcp"
+  ],
+  "skills": "./skills/",
+  "interface": {
+    "displayName": "flai MCP",
+    "shortDescription": "Build and run flai pipelines through MCP",
+    "longDescription": "Discover, build, edit, validate, save, and run flai pipelines through a local MCP server.",
+    "developerName": "Andrew Isachenko",
+    "category": "Developer Tools",
+    "capabilities": [
+      "Read",
+      "Write"
+    ],
+    "defaultPrompt": [
+      "Use $flai-mcp:flai-mcp to build and run a pipeline in this project."
+    ]
+  },
+  "mcpServers": "./.mcp.codex.json",
+  "requires_local_executor": true
+}

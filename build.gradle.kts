@@ -85,6 +85,40 @@ tasks {
         dependsOn(":mcp:fatJar")
     }
 
+    register<Zip>("buildAgentMarketplace") {
+        group = "build"
+        description = "Package the Codex and Claude Code marketplace with both standalone runtimes"
+        archiveFileName.set("flai-marketplace.zip")
+        destinationDirectory.set(layout.buildDirectory.dir("agent-plugins"))
+        duplicatesStrategy = DuplicatesStrategy.FAIL
+        val releaseVersion = project.version.toString()
+        inputs.property("releaseVersion", releaseVersion)
+        into("flai-marketplace") {
+            from(layout.projectDirectory) {
+                include(".agents/plugins/marketplace.json", ".claude-plugin/marketplace.json")
+            }
+            for (module in listOf("cli", "mcp")) {
+                val pluginDirectory = "plugins/flai-$module"
+                into(pluginDirectory) {
+                    from(pluginDirectory) {
+                        include(".codex-plugin/plugin.json", ".claude-plugin/plugin.json", ".mcp*.json")
+                        include("LICENSE", "README.md", "scripts/*.sh", "skills/**/*.md", "skills/**/agents/openai.yaml")
+                        // Version the installed plugin cache together with its bundled runtime.
+                        filesMatching("*/plugin.json") {
+                            filter { line ->
+                                line.replace(Regex(""""version"\s*:\s*"[^"]+""""), """"version": "$releaseVersion"""")
+                            }
+                        }
+                    }
+                    from(project(":$module").tasks.named<Jar>("fatJar").flatMap { it.archiveFile }) {
+                        into("lib")
+                        rename { "flai-$module.jar" }
+                    }
+                }
+            }
+        }
+    }
+
     publishPlugin {
         dependsOn(patchChangelog)
     }

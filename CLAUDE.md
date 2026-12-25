@@ -34,6 +34,10 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 # Equivalent module target
 ./gradlew :mcp:fatJar
 
+# Package and test Codex and Claude Code plugins (-> build/agent-plugins/flai-marketplace.zip)
+./gradlew buildAgentMarketplace
+python3 -B -m unittest discover -s tests/plugins -v
+
 # Run all standalone module tests
 ./gradlew :core:test :cli:test :mcp:test
 ```
